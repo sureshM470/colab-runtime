@@ -1,0 +1,12 @@
+# Adds NVIDIA GPU access to docker-compose.yml. start-colab.sh uses it when this machine has a
+# usable NVIDIA GPU (driver + NVIDIA Container Toolkit), or when COLAB_GPU=1.
+
+services:
+  colab:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

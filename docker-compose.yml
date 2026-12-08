@@ -1,0 +1,18 @@
+# Google Colab local runtime. Runs on the CPU; docker-compose.gpu.yml adds an NVIDIA GPU.
+# Needs Docker on an x86-64 machine (for the GPU: NVIDIA driver + NVIDIA Container Toolkit).
+# Start with ./start-colab.sh (prints the URL to paste into Colab).
+
+services:
+  colab:
+    image: us-docker.pkg.dev/colab-images/public/runtime
+    # Bound to localhost only: the runtime can read/write your files, never expose it on the LAN.
+    ports:
+      - "127.0.0.1:${COLAB_PORT:-9000}:8080"
+    volumes:
+      # Folder shown in Colab at /content/myfiles: ~/colab-content unless COLAB_HOST_DIR says otherwise.
+      - "${COLAB_HOST_DIR:-${HOME}/colab-content}:/content/myfiles"
+    # Start again by itself after a reboot (until stopped with ./start-colab.sh stop).
+    # The token changes on every start: run ./start-colab.sh to print the current URL.
+    restart: unless-stopped
+    # Docker's default 64 MB /dev/shm breaks PyTorch DataLoader with num_workers > 0.
+    shm_size: "4gb"
